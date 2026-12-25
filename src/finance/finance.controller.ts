@@ -157,4 +157,10 @@ export class FinanceController {
   statement(@CurrentUser() user: JwtPayload, @Query() query: FinanceStatementQueryDto) {
     return this.statementService.generate(user, query.ano, query.mes);
   }
+
+  // Relatório de veículos (IUC, inspeção, total gasto) em CSV — 2026-12-25.
+  @Get('relatorio-veiculos')
+  relatorioVeiculos(@CurrentUser() user: JwtPayload) {
+    return this.statementService.relatorioVeiculos(user);
+  }
 }

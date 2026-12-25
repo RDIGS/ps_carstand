@@ -4,6 +4,7 @@ import { StorageService } from '../storage/storage.service';
 import { JwtPayload } from '../common/types/jwt-payload.interface';
 import { ExtratoDespesaLinha, ExtratoMensalData, ExtratoVendaLinha, generateExtratoMensalPdf } from './templates/extrato-mensal.template';
 import { ExtratoCsvLinha, generateExtratoMensalCsv } from './templates/extrato-mensal.csv';
+import { RelatorioVeiculoLinha, generateRelatorioVeiculosCsv } from './templates/relatorio-veiculos.csv';
 
 const MESES_PT = [
   'Janeiro',
@@ -289,5 +290,49 @@ export class FinanceStatementService {
     ]);
 
     return { pdfUrl, csvUrl };
+  }
+
+  // Relatório de veículos (2026-12-25): IUC, inspeção e total gasto por carro
+  // (compra + despesas), em CSV para Excel. Todos os veículos menos os
+  // rejeitados; os vendidos vão no fim (a coluna Estado deixa filtrá-los).
+  async relatorioVeiculos(user: JwtPayload): Promise<{ csvUrl: string }> {
+    const rows = await this.tenant.query<{
+      matricula: string;
+      marca: string;
+      modelo: string;
+      estado: string;
+      iuc_data: string | null;
+      iuc_valor: string | null;
+      inspecao_data: string | null;
+      preco_compra: string | null;
+      despesas: string;
+    }>(
+      user.schemaName,
+      `SELECT v.matricula, v.marca, v.modelo, v.estado, v.iuc_data, v.iuc_valor, v.inspecao_data, v.preco_compra,
+              COALESCE((SELECT SUM(e.valor) FROM vehicle_expenses e WHERE e.vehicle_id = v.id), 0) AS despesas
+       FROM vehicles v
+       WHERE v.estado <> 'rejeitado'
+       ORDER BY (v.estado = 'vendido'), v.iuc_data NULLS LAST, v.matricula`,
+    );
+
+    const linhas: RelatorioVeiculoLinha[] = rows.map((r) => ({
+      matricula: r.matricula,
+      marca: r.marca,
+      modelo: r.modelo,
+      estado: r.estado,
+      iucData: r.iuc_data,
+      iucValor: r.iuc_valor != null ? Number(r.iuc_valor) : null,
+      inspecaoData: r.inspecao_data,
+      precoCompra: r.preco_compra != null ? Number(r.preco_compra) : null,
+      despesas: Number(r.despesas),
+    }));
+
+    const hoje = new Date().toISOString().slice(0, 10);
+    const csvUrl = await this.storage.upload(
+      `${user.schemaName}/finance/relatorios/veiculos-${hoje}.csv`,
+      generateRelatorioVeiculosCsv(linhas),
+      'text/csv',
+    );
+    return { csvUrl };
   }
 }

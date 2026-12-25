@@ -79,4 +79,17 @@ describe('VehiclesService — dados só de owner', () => {
     await service.update(OWNER, 'v-1', { precoCompra: 9000 } as any);
     expect(repo.update.mock.calls[0][2].preco_compra).toBe(9000);
   });
+
+  it('owner grava IUC e inspeção, e null limpa o campo', async () => {
+    await service.update(OWNER, 'v-1', { iucData: '2027-03-15', iucValor: 145.5, inspecaoData: null } as any);
+    expect(repo.update.mock.calls[0][2]).toMatchObject({ iuc_data: '2027-03-15', iuc_valor: 145.5, inspecao_data: null });
+  });
+
+  it('vendedor não altera IUC nem inspeção', async () => {
+    await service.update(VENDEDOR, 'v-1', { iucData: '2027-03-15', iucValor: 1, inspecaoData: '2027-01-01', kms: 5 } as any);
+    const campos = repo.update.mock.calls[0][2];
+    expect(campos).not.toHaveProperty('iuc_data');
+    expect(campos).not.toHaveProperty('iuc_valor');
+    expect(campos).not.toHaveProperty('inspecao_data');
+  });
 });

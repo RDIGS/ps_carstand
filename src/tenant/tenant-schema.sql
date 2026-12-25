@@ -37,7 +37,13 @@ CREATE TABLE vehicles (
   aprovado_por UUID,
   data_entrada_stock DATE DEFAULT CURRENT_DATE,
   criado_em TIMESTAMPTZ DEFAULT now(),
-  atualizado_em TIMESTAMPTZ DEFAULT now()
+  atualizado_em TIMESTAMPTZ DEFAULT now(),
+  -- IUC e inspeção (2026-12-25) — preenchidos à mão pelo owner; entram no
+  -- relatório CSV de GET /finance/relatorio-veiculos. Stands que já existiam:
+  -- scripts/migracoes/20261225_iuc_inspecao.sql.
+  iuc_data DATE,
+  iuc_valor NUMERIC(10,2),
+  inspecao_data DATE
 );
 
 CREATE INDEX idx_vehicles_estado ON vehicles(estado);

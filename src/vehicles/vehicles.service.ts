@@ -129,6 +129,9 @@ export class VehiclesService {
       data_primeira_matricula: dto.dataPrimeiraMatricula,
       num_lugares: dto.numLugares,
       importado: dto.importado,
+      iuc_data: dto.iucData,
+      iuc_valor: dto.iucValor,
+      inspecao_data: dto.inspecaoData,
     };
 
     if (user.role === 'vendedor') {

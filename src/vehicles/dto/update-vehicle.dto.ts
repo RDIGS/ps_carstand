@@ -1,4 +1,4 @@
-import { IsBoolean, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsBoolean, IsDateString, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 // Campos que o vendedor pode editar quando `vendedor_pode_editar_preco_kms = true`.
 // Sem precoCompra: o preço de compra é só para owners (nem o veem).
@@ -37,4 +37,18 @@ export class UpdateVehicleDto {
   @IsOptional()
   @IsBoolean()
   importado?: boolean;
+
+  // IUC e inspeção — `null` limpa o campo (a app manda sempre as 3 chaves).
+  @IsOptional()
+  @IsDateString({ strict: true })
+  iucData?: string | null;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  iucValor?: number | null;
+
+  @IsOptional()
+  @IsDateString({ strict: true })
+  inspecaoData?: string | null;
 }
