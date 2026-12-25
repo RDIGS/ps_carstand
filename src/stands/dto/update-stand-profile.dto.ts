@@ -6,6 +6,7 @@ import { IsBoolean, IsOptional, IsString, Matches, MaxLength, ValidateIf } from 
 export const SLUGS_RESERVADOS = [
   'api', 'site', 'admin', 'app', 'login', 'assets', 'icons', 'canvaskit', 'health',
   'storage', 'static', 'www', 'favicon.png', 'manifest.json', 'index.html',
+  'ajuda', // guias para os stands (ps_carstand_app/web/ajuda/)
 ];
 
 export class UpdateStandProfileDto {
