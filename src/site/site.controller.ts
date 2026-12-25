@@ -8,6 +8,7 @@ import { Public } from '../common/decorators/public.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { SiteService, StandResolvido } from './site.service';
+import { gerarCatalogoMeta } from './catalogo-meta';
 import { paginaFicha, paginaLista, paginaMarcar, paginaNaoEncontrada, paginaObrigado, VeiculoPublico } from './site-html';
 
 // Tipo real da imagem pelos primeiros bytes (o logótipo é gravado como .jpg
@@ -114,6 +115,23 @@ export class SiteController {
   async health() {
     await this.prisma.$queryRaw`SELECT 1`;
     return { ok: true };
+  }
+
+  // Feed do catálogo do WhatsApp Business (Meta Commerce Manager → feed
+  // agendado). Mesmas regras do site: só existe com o site ativo, só dados
+  // públicos. Antes de `site/:slug` para não ser apanhado como página.
+  @Get('site/:slug/catalogo.csv')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  async catalogo(@Param('slug') slug: string, @Res() res: Response) {
+    const stand = await this.site.resolverStand(slug);
+    if (!stand) return res.status(404).set('Cache-Control', 'no-store').send();
+    const veiculos = await this.site.listarParaCatalogo(stand.schemaName);
+    res
+      .status(200)
+      .type('text/csv; charset=utf-8')
+      .set('Cache-Control', 'no-store')
+      .set('X-Content-Type-Options', 'nosniff')
+      .send(gerarCatalogoMeta(this.base, stand.slug, veiculos));
   }
 
   @Get('site/:slug')

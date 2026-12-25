@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenantService } from '../tenant/tenant.service';
 import { CamposMarcacao, StandPublico, VeiculoPublico } from './site-html';
+import { VeiculoCatalogo } from './catalogo-meta';
 
 // Só estes estados aparecem no site; o resto (pendente de aprovação,
 // rejeitado, vendido) nunca é público.
@@ -60,6 +61,21 @@ export class SiteService {
        ORDER BY (v.estado = 'reservado'), v.criado_em DESC
        LIMIT 200`,
       [ESTADOS_PUBLICOS],
+    );
+  }
+
+  // Catálogo do WhatsApp (feed da Meta): só carros disponíveis com preço — um
+  // reservado não se pode comprar, e sem preço a Meta recusa a linha.
+  listarParaCatalogo(schemaName: string): Promise<VeiculoCatalogo[]> {
+    return this.tenant.query(
+      schemaName,
+      `SELECT ${COLUNAS_PUBLICAS},
+              ARRAY(SELECT p.id::text FROM vehicle_photos p WHERE p.vehicle_id = v.id AND p.tipo = 'foto_viatura'
+                    ORDER BY p.criado_em ASC LIMIT 10) AS fotos
+       FROM vehicles v
+       WHERE v.estado = 'disponivel' AND v.preco_venda_recomendado IS NOT NULL
+       ORDER BY v.criado_em DESC
+       LIMIT 500`,
     );
   }
 

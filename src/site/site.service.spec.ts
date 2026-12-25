@@ -31,6 +31,13 @@ describe('SiteService — dados públicos', () => {
     expect(r?.fotos).toEqual(['foto-1']);
   });
 
+  it('o catálogo do WhatsApp não pede colunas privadas e só leva carros disponíveis', async () => {
+    await service.listarParaCatalogo('stand_x');
+    const sql: string = tenant.query.mock.calls[0][1];
+    expect(sql.replace(/data_primeira_matricula(_original)?/g, '')).not.toMatch(PROIBIDO);
+    expect(sql).toContain("v.estado = 'disponivel'");
+  });
+
   it('só serve fotos do tipo foto_viatura de carros visíveis', async () => {
     await service.refFotoPublica('stand_x', '00000000-0000-0000-0000-000000000001');
     const [, sql, params] = tenant.query.mock.calls[0];

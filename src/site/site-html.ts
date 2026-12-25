@@ -68,13 +68,13 @@ function titulo(v: VeiculoPublico): string {
 }
 
 /** "GASOLEO", "diesel", "Gasolina" → "Gasóleo"/"Gasolina" (os dados vêm de várias fontes). */
-function rotulo(valor: string | null): string | null {
+export function rotulo(valor: string | null): string | null {
   if (!valor) return null;
   return porExtenso(valor.trim().toLowerCase().replace(/\s+/g, '_'));
 }
 
 /** "CINZENTO E OUTRAS" → "Cinzento e outras"; texto normal fica como está. */
-function suavizar(texto: string | null): string | null {
+export function suavizar(texto: string | null): string | null {
   if (!texto || texto.length < 4 || texto !== texto.toUpperCase() || !/[A-Z]/.test(texto)) return texto;
   const t = texto.toLowerCase();
   return t.charAt(0).toUpperCase() + t.slice(1);
