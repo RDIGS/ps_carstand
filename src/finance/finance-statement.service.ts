@@ -293,8 +293,8 @@ export class FinanceStatementService {
   }
 
   // Relatório de veículos (2026-12-25): IUC, inspeção e total gasto por carro
-  // (compra + despesas), em CSV para Excel. Todos os veículos menos os
-  // rejeitados; os vendidos vão no fim (a coluna Estado deixa filtrá-los).
+  // (compra + despesas), em CSV para Excel. Só os carros do stand: os vendidos
+  // e os rejeitados ficam de fora (pedido do utilizador).
   async relatorioVeiculos(user: JwtPayload): Promise<{ csvUrl: string }> {
     const rows = await this.tenant.query<{
       matricula: string;
@@ -311,8 +311,8 @@ export class FinanceStatementService {
       `SELECT v.matricula, v.marca, v.modelo, v.estado, v.iuc_data, v.iuc_valor, v.inspecao_data, v.preco_compra,
               COALESCE((SELECT SUM(e.valor) FROM vehicle_expenses e WHERE e.vehicle_id = v.id), 0) AS despesas
        FROM vehicles v
-       WHERE v.estado <> 'rejeitado'
-       ORDER BY (v.estado = 'vendido'), v.iuc_data NULLS LAST, v.matricula`,
+       WHERE v.estado NOT IN ('vendido', 'rejeitado')
+       ORDER BY v.iuc_data NULLS LAST, v.matricula`,
     );
 
     const linhas: RelatorioVeiculoLinha[] = rows.map((r) => ({
